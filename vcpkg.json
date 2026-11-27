@@ -10,7 +10,10 @@
             "features": ["graphite2"]
         },
         "jxrlib",
-        "libjpeg-turbo",
+        {
+            "name": "libjpeg-turbo",
+            "features": ["turbojpeg"]
+        },
         "libpng",
         "libraqm",
         "oniguruma",

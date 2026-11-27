@@ -147,7 +147,8 @@ PUBLIC
 find_package(ZLIB REQUIRED)
 find_package(PNG REQUIRED)
 find_package(freetype CONFIG REQUIRED)
-find_package(libjpeg-turbo REQUIRED)
+find_package(libjpeg-turbo CONFIG REQUIRED)
+find_package(JPEG REQUIRED)
 find_package(oniguruma CONFIG REQUIRED)
 find_package(SDL2 CONFIG REQUIRED)
 find_path(PICOJSON_INCLUDE_DIRS "picojson/picojson.h" REQUIRED)
@@ -182,8 +183,8 @@ PRIVATE
     ZLIB::ZLIB
     PNG::PNG
     freetype
-    libjpeg-turbo::jpeg-static
-    libjpeg-turbo::turbojpeg-static
+    JPEG::JPEG
+    $<IF:$<TARGET_EXISTS:libjpeg-turbo::turbojpeg>,libjpeg-turbo::turbojpeg,libjpeg-turbo::turbojpeg-static>
     oniguruma::onig
     SDL2::SDL2
     ${RAQM_LIBRARY}
