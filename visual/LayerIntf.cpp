@@ -7074,7 +7074,28 @@ TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/drawText)
 		// forced face override: write the NI font struct directly so the
 		// draw cannot fall back to a stale or duck-typed font object
 		_this->SetFontFace(*param[11]);
-		TVPAddLog(ttstr(TJS_W("[dt-diag] forced face applied: ") + _this->GetFontFace()));
+		TVPAddLog(ttstr(TJS_W("[dt-diag] forced face applied: ")) + _this->GetFontFace());
+	}
+	if(numparams >= 13 &&
+		(param[12]->Type() == tvtInteger || param[12]->Type() == tvtReal))
+	{
+		// forced height override.
+		//
+		// The TJS font wrapper (FontWrapper/FontWrapperHD) keeps its own Font
+		// object; writing layer.font.height updates that object but does not
+		// set the NI layer's FontChanged flag, so ApplyFont never copies the
+		// new height into the bitmap and the draw silently keeps using the
+		// engine default height (12px). Measurements taken through the
+		// wrapper then disagree with the glyphs actually drawn, which is what
+		// pushes RTL lines to arbitrary horizontal positions.
+		tjs_int forcedheight = (tjs_int)*param[12];
+		if(forcedheight < 0) forcedheight = -forcedheight;
+		if(forcedheight > 0)
+		{
+			_this->SetFontHeight(forcedheight);
+			TVPAddLog(ttstr(TJS_W("[dt-diag] forced height applied: ")) +
+				ttstr((tjs_int)_this->GetFontHeight()));
+		}
 	}
 	_this->DrawText(
 		*param[0],
