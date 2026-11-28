@@ -109,6 +109,11 @@ tjs_int FreeTypeFontRasterizer::GetAscentHeight() {
 	return 0;
 }
 //---------------------------------------------------------------------------
+tjs_int FreeTypeFontRasterizer::GetLineExtent() {
+	if( Face ) return Face->GetAscent() + Face->GetDescent();
+	return 0;
+}
+//---------------------------------------------------------------------------
 tTVPCharacterData* FreeTypeFontRasterizer::GetBitmap( const tTVPFontAndCharacterData & font, tjs_int aofsx, tjs_int aofsy ) {
 	if( font.Antialiased ) {
 		Face->ClearOption( TVP_FACE_OPTIONS_NO_ANTIALIASING );

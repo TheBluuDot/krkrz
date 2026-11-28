@@ -1742,7 +1742,13 @@ void tTVPNativeBaseBitmap::GetTextSize(const ttstr & text)
 				}
 			}
 			TextWidth = width;
-			TextHeight = std::abs(Font.Height);
+			// Report the font's real vertical extent when it clearly exceeds the em
+			// (Awami Nastaliq: hhea 3600/-1307 over a 2048 upem = 2.4em). KAG sizes
+			// every text layer from this value, so a font that spans more than its em
+			// would otherwise be clipped to a thin horizontal band.
+			tjs_int em = std::abs(Font.Height);
+			tjs_int extent = GetCurrentRasterizer()->GetLineExtent();
+			TextHeight = (extent > em + (em >> 1)) ? extent : em;
 		}
 	}
 }

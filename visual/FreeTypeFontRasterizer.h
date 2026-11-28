@@ -21,6 +21,7 @@ public:
 	void ApplyFont( const struct tTVPFont& font );
 	void GetTextExtent(tjs_char ch, tjs_int &w, tjs_int &h);
 	tjs_int GetAscentHeight();
+	tjs_int GetLineExtent();
 	tTVPCharacterData* GetBitmap( const tTVPFontAndCharacterData & font, tjs_int aofsx, tjs_int aofsy );
 	void GetGlyphDrawRect( const ttstr & text, struct tTVPRect& area );
 	bool ShapeText( const ttstr & text, std::vector<tTVPShapedGlyph> & glyphs ) override;

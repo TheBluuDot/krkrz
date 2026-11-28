@@ -91,6 +91,11 @@ public:
 		tjs_int upe = FTFace->units_per_EM;
 		return FTFace->ascender * ppem / upe;
 	}
+	tjs_int GetDescent() const {
+		tjs_int ppem = FTFace->size->metrics.y_ppem;
+		tjs_int upe = FTFace->units_per_EM;
+		return -FTFace->descender * ppem / upe;
+	}
 	void GetUnderline( tjs_int& pos, tjs_int& thickness ) const {
 		tjs_int ppem = FTFace->size->metrics.y_ppem;
 		tjs_int upe = FTFace->units_per_EM;
