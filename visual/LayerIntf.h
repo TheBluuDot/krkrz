@@ -1033,7 +1033,6 @@ class tTJSNI_Font : public tTJSNativeInstance
 	tTJSNI_BaseLayer * Layer;
 	
 	tjs_int GetTextWidthDirect(const ttstr & text);
-	tjs_int GetShapedWidth(const ttstr & text);
 
 public:
 	tTJSNI_Font();
@@ -1043,6 +1042,7 @@ public:
 	void TJS_INTF_METHOD Invalidate();
 
 	tTJSNI_BaseLayer * GetLayer() const { return Layer; }
+	tjs_int GetShapedWidth(const ttstr & text);
 
 	void SetFontFace(const ttstr & face);
 	ttstr GetFontFace() const;

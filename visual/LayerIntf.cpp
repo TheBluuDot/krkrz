@@ -18,6 +18,7 @@
 #include "MsgIntf.h"
 #include "LayerBitmapIntf.h"
 #include "LayerTreeOwner.h"
+#include "CharacterData.h"
 #include "GraphicsLoaderIntf.h"
 #include "StorageIntf.h"
 #include "UtilStreams.h"
