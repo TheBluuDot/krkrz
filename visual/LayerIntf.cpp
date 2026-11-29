@@ -7117,26 +7117,11 @@ TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/drawText)
 	}
 	if(mirror_right > 0)
 	{
-		tjs_int advance = 0;
-		std::vector<tTVPShapedGlyph> mirror_glyphs;
-		if(_this->GetFontAngle() == 0 &&
-			GetCurrentRasterizer()->ShapeText(*param[2], mirror_glyphs))
-		{
-			for(std::vector<tTVPShapedGlyph>::const_iterator i = mirror_glyphs.begin();
-				i != mirror_glyphs.end(); i++)
-				advance += i->CellIncX;
-		}
-		else
-		{
-			const tjs_char *mbuf = param[2]->GetString();
-			while(mbuf && *mbuf)
-			{
-				tjs_int w = 0, h = 0;
-				GetCurrentRasterizer()->GetTextExtent( *mbuf, w, h );
-				advance += w;
-				mbuf++;
-			}
-		}
+		// Measure through the layer: it applies the (possibly forced) font to
+		// the rasterizer and invalidates the bitmap's measure cache, so the
+		// advance matches the height this draw will use. Shaping directly here
+		// would use the previous face (272 px at 38 while drawing at 28).
+		tjs_int advance = _this->GetTextWidth(*param[2]);
 		tjs_int mirror_x = mirror_right - mirror_inset - advance;
 		draw_x = mirror_x;
 		TVPAddLog(ttstr(TJS_W("[dt-diag] mirror right=")) + ttstr(mirror_right) +
