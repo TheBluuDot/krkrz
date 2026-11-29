@@ -1583,6 +1583,8 @@ void tTVPNativeBaseBitmap::DrawTextMultiple(const tTVPRect &destrect,
 	// shaped glyph path: iterate visual-order glyphs from the shaper
 	if(shaped)
 	{
+		tjs_int run_x0 = x;
+		tjs_int ink_l = 0x7fffffff, ink_r = -0x7fffffff;
 		for(std::vector<tTVPShapedGlyph>::const_iterator sgi = shaped_glyphs.begin();
 			sgi != shaped_glyphs.end(); sgi++)
 		{
@@ -1623,6 +1625,11 @@ void tTVPNativeBaseBitmap::DrawTextMultiple(const tTVPRect &destrect,
 						drawdata.push_back(tTVPCharacterDrawData(data, shadow, x, y));
 					}
 
+					if(data->BlackBoxX > 0)
+					{
+						if(x + data->OriginX < ink_l) ink_l = x + data->OriginX;
+						if(x + data->OriginX + (tjs_int)data->BlackBoxX > ink_r) ink_r = x + data->OriginX + (tjs_int)data->BlackBoxX;
+					}
 					// step to the next glyph position
 					x += data->Metrics.CellIncX;
 					if(data->Metrics.CellIncY != 0) y += data->Metrics.CellIncY;
@@ -1637,6 +1644,7 @@ void tTVPNativeBaseBitmap::DrawTextMultiple(const tTVPRect &destrect,
 			if(data) data->Release();
 			if(shadow) shadow->Release();
 		}
+		TVPAddLog(ttstr(TJS_W("[dt-diag] shaped run x0=")) + ttstr(run_x0) + TJS_W(" x1=") + ttstr(x) + TJS_W(" ink=") + ttstr(ink_l) + TJS_W("..") + ttstr(ink_r) + TJS_W(" glyphs=") + ttstr((tjs_int)shaped_glyphs.size()));
 	}
 
 	// draw shadows first
