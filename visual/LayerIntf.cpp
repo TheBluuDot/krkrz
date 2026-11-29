@@ -9864,6 +9864,24 @@ tjs_int tTJSNI_Font::GetTextWidthDirect(const ttstr & text)
 	return width;
 }
 //---------------------------------------------------------------------------
+// Width of the run exactly as the draw will advance it: shapes the text and
+// sums the glyph advances, bypassing the bitmap's measurement cache (which
+// can hold a per-character sum from a stale face).
+tjs_int tTJSNI_Font::GetShapedWidth(const ttstr & text)
+{
+	GetCurrentRasterizer()->ApplyFont( Font );
+	std::vector<tTVPShapedGlyph> glyphs;
+	if(Font.Angle == 0 && GetCurrentRasterizer()->ShapeText( text, glyphs ))
+	{
+		tjs_uint width = 0;
+		for(std::vector<tTVPShapedGlyph>::const_iterator i = glyphs.begin();
+			i != glyphs.end(); i++)
+			width += i->CellIncX;
+		return width;
+	}
+	return GetTextWidthDirect(text);
+}
+//---------------------------------------------------------------------------
 tjs_int tTJSNI_Font::GetTextWidth(const ttstr & text)
 {
 	if( Layer ) return Layer->GetTextWidth(text);
@@ -9975,6 +9993,17 @@ TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/getTextWidth)
 	return TJS_S_OK;
 }
 TJS_END_NATIVE_METHOD_DECL(/*func. name*/getTextWidth)
+//----------------------------------------------------------------------
+TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/getShapedWidth)
+{
+	TJS_GET_NATIVE_INSTANCE(/*var. name*/_this, /*var. type*/tTJSNI_Font);
+	if(numparams < 1) return TJS_E_BADPARAMCOUNT;
+
+	if(result) *result = _this->GetShapedWidth(*param[0]);
+
+	return TJS_S_OK;
+}
+TJS_END_NATIVE_METHOD_DECL(/*func. name*/getShapedWidth)
 //----------------------------------------------------------------------
 TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/getTextHeight)
 {
