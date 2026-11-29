@@ -4726,6 +4726,7 @@ tjs_int tTJSNI_BaseLayer::GetTextWidth(const ttstr & text)
 
 	ApplyFont();
 
+	MainImage->InvalidateTextSizeCache();
 	return MainImage->GetTextWidth(text);
 }
 //---------------------------------------------------------------------------
@@ -4736,6 +4737,7 @@ tjs_int tTJSNI_BaseLayer::GetTextHeight(const ttstr & text)
 
 	ApplyFont();
 
+	MainImage->InvalidateTextSizeCache();
 	return MainImage->GetTextHeight(text);
 }
 //---------------------------------------------------------------------------
