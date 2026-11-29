@@ -1703,7 +1703,31 @@ void tTVPNativeBaseBitmap::GetTextSize(const ttstr & text)
 	{
 		CachedText = text;
 
-		if(PrerenderedFont)
+		// Shaping is attempted first: a mapped prerendered font sums the
+		// advances of isolated forms, which over-states a joined Nastaliq run
+		// by ~2x, while DrawTextMultiple lays the run out through ShapeText.
+		// Measuring and drawing must agree, so the shaper wins whenever it can
+		// handle the text.
+		std::vector<tTVPShapedGlyph> shaped_glyphs;
+		bool shaped = (Font.Angle == 0) &&
+			GetCurrentRasterizer()->ShapeText( text, shaped_glyphs );
+
+		if(shaped)
+		{
+			tjs_uint width = 0;
+			for(std::vector<tTVPShapedGlyph>::const_iterator sgi = shaped_glyphs.begin();
+				sgi != shaped_glyphs.end(); sgi++)
+				width += sgi->CellIncX;
+			TextWidth = width;
+			// Report the font's real vertical extent when it clearly exceeds the em
+			// (Awami Nastaliq: hhea 3600/-1307 over a 2048 upem = 2.4em). KAG sizes
+			// every text layer from this value, so a font that spans more than its em
+			// would otherwise be clipped to a thin horizontal band.
+			tjs_int em = std::abs(Font.Height);
+			tjs_int extent = GetCurrentRasterizer()->GetLineExtent();
+			TextHeight = (extent > em + (em >> 1)) ? extent : em;
+		}
+		else if(PrerenderedFont)
 		{
 			tjs_uint width = 0;
 			const tjs_char *buf = text.c_str();
@@ -1729,31 +1753,15 @@ void tTVPNativeBaseBitmap::GetTextSize(const ttstr & text)
 		else
 		{
 			tjs_uint width = 0;
-
-			std::vector<tTVPShapedGlyph> shaped_glyphs;
-			if(Font.Angle == 0 && GetCurrentRasterizer()->ShapeText( text, shaped_glyphs ))
+			const tjs_char *buf = text.c_str();
+			while(*buf)
 			{
-				// complex layout: total advance of the shaped run
-				for(std::vector<tTVPShapedGlyph>::const_iterator sgi = shaped_glyphs.begin();
-					sgi != shaped_glyphs.end(); sgi++)
-					width += sgi->CellIncX;
-			}
-			else
-			{
-				const tjs_char *buf = text.c_str();
-				while(*buf)
-				{
-					tjs_int w, h;
-					GetCurrentRasterizer()->GetTextExtent( *buf, w, h );
-					width += w;
-					buf++;
-				}
+				tjs_int w, h;
+				GetCurrentRasterizer()->GetTextExtent( *buf, w, h );
+				width += w;
+				buf++;
 			}
 			TextWidth = width;
-			// Report the font's real vertical extent when it clearly exceeds the em
-			// (Awami Nastaliq: hhea 3600/-1307 over a 2048 upem = 2.4em). KAG sizes
-			// every text layer from this value, so a font that spans more than its em
-			// would otherwise be clipped to a thin horizontal band.
 			tjs_int em = std::abs(Font.Height);
 			tjs_int extent = GetCurrentRasterizer()->GetLineExtent();
 			TextHeight = (extent > em + (em >> 1)) ? extent : em;
