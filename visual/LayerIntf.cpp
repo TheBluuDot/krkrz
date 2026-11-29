@@ -7100,8 +7100,50 @@ TJS_BEGIN_NATIVE_METHOD_DECL(/*func. name*/drawText)
 				ttstr((tjs_int)_this->GetFontHeight()));
 		}
 	}
+	// Optional RTL mirror, decided here where the shaped advance is known:
+	// param[13] = right edge (device px), param[14] = left inset (device px).
+	// The TJS side cannot measure the shaped run (its font object is
+	// detached and the metric cache sums isolated forms), so the placement
+	// is computed from the same shaping the draw will use.
+	tjs_int draw_x = (tjs_int)*param[0];
+	tjs_int mirror_right = 0;
+	tjs_int mirror_inset = 0;
+	if(numparams >= 15 &&
+		(param[13]->Type() == tvtInteger || param[13]->Type() == tvtReal))
+	{
+		mirror_right = (tjs_int)*param[13];
+		if(param[14]->Type() == tvtInteger || param[14]->Type() == tvtReal)
+			mirror_inset = (tjs_int)*param[14];
+	}
+	if(mirror_right > 0)
+	{
+		tjs_int advance = 0;
+		std::vector<tTVPShapedGlyph> mirror_glyphs;
+		if(_this->GetFontAngle() == 0 &&
+			GetCurrentRasterizer()->ShapeText(*param[2], mirror_glyphs))
+		{
+			for(std::vector<tTVPShapedGlyph>::const_iterator i = mirror_glyphs.begin();
+				i != mirror_glyphs.end(); i++)
+				advance += i->CellIncX;
+		}
+		else
+		{
+			const tjs_char *mbuf = param[2]->GetString();
+			while(mbuf && *mbuf)
+			{
+				tjs_int w = 0, h = 0;
+				GetCurrentRasterizer()->GetTextExtent( *mbuf, w, h );
+				advance += w;
+				mbuf++;
+			}
+		}
+		tjs_int mirror_x = mirror_right - mirror_inset - advance;
+		draw_x = mirror_x;
+		TVPAddLog(ttstr(TJS_W("[dt-diag] mirror right=")) + ttstr(mirror_right) +
+			TJS_W(" adv=") + ttstr(advance) + TJS_W(" x=") + ttstr(mirror_x));
+	}
 	_this->DrawText(
-		*param[0],
+		draw_x,
 		*param[1],
 		*param[2],
 		static_cast<tjs_uint32>((tjs_int64)*param[3]),
