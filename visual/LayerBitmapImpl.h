@@ -170,10 +170,12 @@ private:
 	// ^---
 
 	void ApplyFont();
+public:
 	// Drops the cached measurement so the next GetTextWidth/GetTextHeight
 	// recomputes through the shaper instead of returning a stale per-character
 	// sum from an earlier face/size.
 	void InvalidateTextSizeCache() { CachedText.Clear(); }
+private:
 
 public:
 	void SetFont(const tTVPFont &font);
