@@ -1718,6 +1718,7 @@ void tTVPNativeBaseBitmap::GetTextSize(const ttstr & text)
 			for(std::vector<tTVPShapedGlyph>::const_iterator sgi = shaped_glyphs.begin();
 				sgi != shaped_glyphs.end(); sgi++)
 				width += sgi->CellIncX;
+			TVPAddLog(ttstr(TJS_W("[dt-diag] measure shaped w=")) + ttstr((tjs_int)width) + TJS_W(" glyphs=") + ttstr((tjs_int)shaped_glyphs.size()) + TJS_W(" face=") + Font.Face);
 			TextWidth = width;
 			// Report the font's real vertical extent when it clearly exceeds the em
 			// (Awami Nastaliq: hhea 3600/-1307 over a 2048 upem = 2.4em). KAG sizes
@@ -1747,6 +1748,7 @@ void tTVPNativeBaseBitmap::GetTextSize(const ttstr & text)
 				}
 				buf++;
 			}
+			TVPAddLog(ttstr(TJS_W("[dt-diag] measure prerendered w=")) + ttstr((tjs_int)width) + TJS_W(" face=") + Font.Face);
 			TextWidth = width;
 			TextHeight = std::abs(Font.Height);
 		}
